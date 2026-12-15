@@ -13,6 +13,9 @@ import {
   type Trilha,
   type Vaga,
   type Segmento,
+  SEGMENTOS,
+  segmentoConhecido,
+  agruparSegmentos,
   NOTA_MATCH,
 } from './api'
 import { PainelVaga } from './PainelVaga'
@@ -109,15 +112,9 @@ function IdadeVaga({ publicadaEm, coletadaEm }: { publicadaEm: string | null; co
   )
 }
 
-const SEGMENTOS: { valor: Segmento | 'TODAS'; rotulo: string }[] = [
+const ABAS_SEGMENTO: { valor: Segmento | 'TODAS'; rotulo: string; descricao?: string }[] = [
   { valor: 'TODAS', rotulo: 'Todas' },
-  { valor: 'DEV', rotulo: 'Dev' },
-  { valor: 'DADOS', rotulo: 'Dados' },
-  { valor: 'QA', rotulo: 'QA' },
-  { valor: 'ANALISTA_SISTEMAS', rotulo: 'Analista de Sistemas' },
-  { valor: 'DEVOPS', rotulo: 'DevOps' },
-  { valor: 'INFRA', rotulo: 'Infra' },
-  { valor: 'OUTRO', rotulo: 'Outros' },
+  ...SEGMENTOS,
 ]
 const nomePessoa = (p: string) => (p === 'DIEGO' ? 'Diego' : 'Rafael')
 const ROTULO_NIVEL: Record<string, string> = { JUNIOR: 'Júnior', PLENO: 'Pleno', SENIOR: 'Sênior', ESTAGIO: 'Estágio' }
@@ -169,7 +166,7 @@ export default function App() {
   const recarregar = useCallback(async () => {
     try {
       setTodas(await api.vagas(mostrarDescartadas))
-      api.segmentos().then(setContagem).catch(() => {})
+      api.segmentos().then((c) => setContagem(Object.fromEntries(agruparSegmentos(Object.entries(c).map(([segmento, total]) => ({ segmento, total })) ).map((x) => [x.segmento, x.total])))).catch(() => {})
       setErro(null)
     } catch (e) {
       setErro(`Não consegui falar com o GapRadar: ${(e as Error).message}. Ele está rodando?`)
@@ -286,7 +283,7 @@ export default function App() {
           const da = (p: string) => (v.match ?? []).some((m) => m.pessoa === p && m.nota >= NOTA_MATCH)
           if (matchF === 'ambos' ? !(da('DIEGO') && da('RAFAEL')) : !da(matchF)) return false
         }
-        if (segmento !== 'TODAS' && v.segmento !== segmento) return false
+        if (segmento !== 'TODAS' && segmentoConhecido(v.segmento) !== segmento) return false
         if (!mostrarDescartadas && foraDaBusca(v.status)) return false
         if (!mostrarAntigas && antiga(v)) return false
         if (soHoje && !hojeSP(v.coletadaEm)) return false
@@ -441,7 +438,7 @@ export default function App() {
         <main className="mesa">
           <section className="coluna-lista">
             <div className="segmentos" role="tablist" aria-label="Segmento da vaga">
-              {SEGMENTOS.map(({ valor, rotulo }) => {
+              {ABAS_SEGMENTO.map(({ valor, rotulo }) => {
                 const n = valor === 'TODAS' ? Object.values(contagem).reduce((a, b) => a + b, 0) : contagem[valor]
                 return (
                   <button
@@ -459,6 +456,9 @@ export default function App() {
                 )
               })}
             </div>
+            {segmento !== 'TODAS' && (
+              <p className="segmento-desc">{SEGMENTOS.find((x) => x.valor === segmento)?.descricao}</p>
+            )}
             <div className="abertura">
               <h1>
                 {novasHoje.length === 0

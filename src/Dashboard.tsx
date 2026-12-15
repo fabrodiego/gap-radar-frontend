@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react'
-import { api, type Dashboard } from './api'
+import { agruparSegmentos, api, SEGMENTOS, type Dashboard } from './api'
 
 const PERIODOS = [7, 30, 90]
-const ROTULO_SEG: Record<string, string> = {
-  DEV: 'Dev',
-  DADOS: 'Dados',
-  QA: 'QA',
-  ANALISTA_SISTEMAS: 'Analista de Sistemas',
-  DEVOPS: 'DevOps',
-  INFRA: 'Infra',
-  OUTRO: 'Outros',
-}
+const ROTULO_SEG: Record<string, string> = Object.fromEntries(SEGMENTOS.map((x) => [x.valor, x.rotulo]))
 const PESSOAS = ['DIEGO', 'RAFAEL'] as const
 const nome = (p: string) => (p === 'DIEGO' ? 'Diego' : 'Rafael')
 
@@ -66,7 +58,7 @@ export function DashboardTela() {
     api.dashboard(dias).then(setD).catch((e: Error) => setErro(e.message))
   }, [dias])
 
-  const total = d?.vagasPorSegmento.reduce((a, b) => a + b.total, 0) ?? 0
+  const total = (d ? agruparSegmentos(d.vagasPorSegmento) : []).reduce((a, b) => a + b.total, 0) ?? 0
   const cand = (p: 'DIEGO' | 'RAFAEL') => (d ? d.candidaturas[p].iniciadas + d.candidaturas[p].concluidas : 0)
 
   return (
@@ -132,7 +124,7 @@ export function DashboardTela() {
               <h2>Vagas por segmento</h2>
               <Barras
                 cor="#818cf8"
-                itens={d.vagasPorSegmento.map((s) => ({ rotulo: ROTULO_SEG[s.segmento] ?? s.segmento, valor: s.total }))}
+                itens={agruparSegmentos(d.vagasPorSegmento).map((s) => ({ rotulo: ROTULO_SEG[s.segmento] ?? s.segmento, valor: s.total }))}
               />
             </section>
             <section className="dash-card">

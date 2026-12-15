@@ -1859,3 +1859,8 @@ body {
   display: block;
   border-radius: 22%;
 }
+.segmento-desc {
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
