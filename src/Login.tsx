@@ -25,11 +25,7 @@ export function Login({ onEntrou }: { onEntrou: () => void }) {
   return (
     <main className="login">
       <form className="login-card" onSubmit={entrar}>
-        <svg viewBox="0 0 32 32" aria-hidden="true" className="login-logo">
-          <circle cx="16" cy="16" r="14" />
-          <circle cx="16" cy="16" r="9" className="anel" />
-          <circle cx="16" cy="16" r="3" className="centro" />
-        </svg>
+        <img src="/logo-gapradar.svg" alt="" className="login-logo" />
         <h1>GapRadar</h1>
         <label htmlFor="senha">Senha</label>
         <input
