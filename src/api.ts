@@ -51,6 +51,8 @@ export interface Vaga {
   /** Desenvolvimento (inclui QA e dados) ou DevOps/infraestrutura: a tela mostra uma trilha por vez. */
   trilha: Trilha
   segmento: Segmento
+  /** Falso quando a vaga já saiu do ar. */
+  aberta?: boolean
   /** Opcional: compatibilidade com as pessoas; sem o campo, nada aparece. */
   match?: { pessoa: 'DIEGO' | 'RAFAEL'; nota: number }[]
   candidaturas?: { pessoa: 'DIEGO' | 'RAFAEL'; status: StatusCandidatura }[]
@@ -145,11 +147,24 @@ export interface EmailCandidatura {
 }
 
 export interface ResultadoColeta {
-  quando: string
+  id: string
+  inicio: string
+  fim: string | null
+  origem: string
   novas: number
-  combinam: number
-  encontradasPorFonte: Record<string, number>
+  verificadas: number
+  encerradas: number
   erros: Record<string, string>
+  rodando: boolean
+}
+
+/** Erro da API com o código HTTP, para a tela tratar 409 e 502. */
+export class ErroApi extends Error {
+  status: number
+  constructor(msg: string, status: number) {
+    super(msg)
+    this.status = status
+  }
 }
 
 export interface ContagemTech {
@@ -224,7 +239,7 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
     } catch {
       /* sem corpo */
     }
-    throw new Error(msg)
+    throw new ErroApi(msg, r.status)
   }
   if (r.status === 204) return undefined as T
   return r.json()
@@ -251,12 +266,12 @@ export const api = {
     pedir<Candidatura>(`/api/vagas/${id}/candidaturas/${p}/concluir`, { method: 'POST' }),
   dashboard: (dias: number) => pedir<Dashboard>(`/api/dashboard?dias=${dias}`),
   segmentos: () => pedir<Record<string, number>>('/api/vagas/segmentos'),
-  vagas: () => pedir<Vaga[]>('/api/vagas'),
+  vagas: (encerradas = false) => pedir<Vaga[]>(encerradas ? '/api/vagas?encerradas=true' : '/api/vagas'),
   detalhe: (id: string) =>
     pedir<{ vaga: Vaga; etapas: Etapa[] }>(`/api/vagas/${id}`),
 
   versao: () => pedir<{ versao: string; coletando: boolean }>('/api/versao'),
-  coletar: () => pedir<ResultadoColeta>('/api/coletar', { method: 'POST' }),
+  coletar: () => pedir<{ execucaoId: string }>('/api/coletar', { method: 'POST' }),
   ultimaColeta: () => pedir<ResultadoColeta | undefined>('/api/coletar/ultima'),
   importar: (url: string, texto: string) =>
     pedir<Vaga>('/api/vagas/importar', { method: 'POST', body: JSON.stringify({ url, texto }) }),

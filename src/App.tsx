@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   api,
+  ErroApi,
   EVENTO_LOGIN,
   emCandidatura,
   faixaEmReais,
@@ -154,6 +155,8 @@ export default function App() {
   const [candidatadasAberto, setCandidatadasAberto] = useState(false)
   const [coleta, setColeta] = useState<ResultadoColeta | null>(null)
   const [coletando, setColetando] = useState(false)
+  const [polling, setPolling] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
   const [coletandoSozinho, setColetandoSozinho] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [links, setLinks] = useState<LinkBusca[]>([])
@@ -165,19 +168,20 @@ export default function App() {
 
   const recarregar = useCallback(async () => {
     try {
-      setTodas(await api.vagas())
+      setTodas(await api.vagas(mostrarDescartadas))
       api.segmentos().then(setContagem).catch(() => {})
       setErro(null)
     } catch (e) {
       setErro(`Não consegui falar com o GapRadar: ${(e as Error).message}. Ele está rodando?`)
     }
-  }, [])
+  }, [mostrarDescartadas])
 
   /** Recarrega a lista quando chega vaga nova, inclusive de busca que começou sozinha. */
   const conferirNovidades = useCallback(async () => {
     try {
       const v = await api.versao()
       setColetandoSozinho(v.coletando)
+      if (v.coletando) setPolling(true)
       if (versao.current !== null && versao.current !== v.versao) {
         await recarregar()
         api.ultimaColeta().then((c) => c && setColeta(c)).catch(() => {})
@@ -218,15 +222,48 @@ export default function App() {
 
   async function buscarAgora() {
     setColetando(true)
+    setAviso(null)
     try {
-      setColeta(await api.coletar())
-      await recarregar()
+      await api.coletar()
+      setPolling(true)
     } catch (e) {
-      setErro((e as Error).message)
+      if (e instanceof ErroApi && e.status === 409) {
+        setAviso('Já tem uma busca rodando. Acompanhando.')
+        setPolling(true)
+      } else if (e instanceof ErroApi && e.status === 502) {
+        setErro('O coletor de vagas está fora do ar. Tente de novo em alguns minutos.')
+      } else {
+        setErro((e as Error).message)
+      }
     } finally {
       setColetando(false)
     }
   }
+
+  /** Enquanto a busca roda na API, confere o andamento a cada 3 s; ao terminar, recarrega o feed. */
+  useEffect(() => {
+    if (!polling) return
+    let ativo = true
+    const t = setInterval(async () => {
+      try {
+        const c = await api.ultimaColeta()
+        if (!ativo || !c) return
+        setColeta(c)
+        if (!c.rodando) {
+          setPolling(false)
+          setColetandoSozinho(false)
+          setAviso(`${c.novas} ${c.novas === 1 ? 'nova' : 'novas'}, ${c.encerradas} ${c.encerradas === 1 ? 'encerrada' : 'encerradas'}`)
+          await recarregar()
+        }
+      } catch {
+        /* tenta de novo no próximo ciclo */
+      }
+    }, 3_000)
+    return () => {
+      ativo = false
+      clearInterval(t)
+    }
+  }, [polling, recarregar])
 
   /** Chegou desde a sua última visita e você ainda não abriu. */
   const ehNova = useCallback(
@@ -333,6 +370,7 @@ export default function App() {
             {v.salario.informado ? ' (informado na vaga)' : ` (estimativa ${v.salario.nivel.toLowerCase()})`}
           </span>
           {textoFalta(v) && <span className="linha-falta">{textoFalta(v)}</span>}
+          {v.aberta === false && v.status !== 'ENCERRADA' && <span className="selo selo-encerrada">Encerrada</span>}
           {v.status !== 'NOVA' && (
             <span className={`selo selo-${v.status.toLowerCase()}`}>
               {rotuloStatus(v.status)}
@@ -354,7 +392,7 @@ export default function App() {
     return () => window.removeEventListener(EVENTO_LOGIN, aoPedirLogin)
   }, [])
 
-  const buscando = coletando || coletandoSozinho
+  const buscando = coletando || coletandoSozinho || polling
 
   if (precisaLogin) return <Login onEntrou={() => window.location.reload()} />
 
@@ -392,7 +430,7 @@ export default function App() {
             Colar vaga
           </button>
           <button className="btn primario" onClick={buscarAgora} disabled={buscando}>
-            {buscando ? 'Buscando…' : 'Buscar vagas agora'}
+            {buscando ? 'Buscando vagas…' : 'Buscar vagas agora'}
           </button>
         </div>
       </header>
@@ -440,8 +478,14 @@ export default function App() {
                   </button>
                 </p>
               )}
+              {aviso && (
+                <p className="novidades" role="status">
+                  {aviso}
+                </p>
+              )}
               <FontesStatus
                 coleta={coleta}
+                rodando={buscando}
                 google={perfil?.googleConfigurado}
               />
             </div>
@@ -683,22 +727,24 @@ export function rotuloStatus(s: Vaga['status']) {
  */
 function FontesStatus({
   coleta,
+  rodando,
   ia,
   google,
 }: {
   coleta: ResultadoColeta | null
+  rodando?: boolean
   ia?: boolean
   google?: boolean
 }) {
   const [aberto, setAberto] = useState(false)
   const quando = coleta
-    ? new Date(coleta.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+    ? new Date(coleta.fim ?? coleta.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
     : null
   const falhas = coleta ? Object.entries(coleta.erros) : []
   return (
     <div className="fontes">
       <p className="fontes-resumo">
-        {coleta ? `Última busca ${quando}` : 'Nenhuma busca desde que o GapRadar abriu'}
+        {rodando ? 'Buscando vagas…' : coleta ? `Última busca ${quando}` : 'Nenhuma busca feita ainda'}
         {falhas.length > 0 && (
           <span className="fonte falhou" title={falhas.map(([f, msg]) => `${f}: ${msg}`).join('\n')}>
             {falhas.length === 1 ? `${falhas[0][0]} falhou` : `${falhas.length} fontes falharam`}
@@ -712,11 +758,9 @@ function FontesStatus({
       </p>
       {aberto && coleta && (
         <p className="fontes-detalhe">
-          {Object.entries(coleta.encontradasPorFonte).map(([f, n]) => (
-            <span key={f} className="fonte ok">
-              {f} {n} vagas
-            </span>
-          ))}
+          <span className="fonte ok">
+            {coleta.novas} novas, {coleta.verificadas} verificadas, {coleta.encerradas} encerradas
+          </span>
           {falhas.map(([f, msg]) => (
             <span key={f} className="fonte falhou" title={msg}>
               {f} falhou
