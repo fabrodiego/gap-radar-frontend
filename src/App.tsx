@@ -400,11 +400,7 @@ export default function App() {
     <div className="app">
       <header className="topo">
         <div className="marca">
-          <svg viewBox="0 0 32 32" aria-hidden="true" className="marca-icone">
-            <circle cx="16" cy="16" r="14" />
-            <circle cx="16" cy="16" r="9" className="anel" />
-            <circle cx="16" cy="16" r="3" className="centro" />
-          </svg>
+          <img src="/logo-gapradar.svg" alt="" className="marca-icone" />
           <span>GapRadar</span>
         </div>
         <nav className="abas" aria-label="Seções">
