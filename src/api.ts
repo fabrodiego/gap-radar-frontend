@@ -154,7 +154,8 @@ export interface ResultadoColeta {
   novas: number
   verificadas: number
   encerradas: number
-  erros: Record<string, string>
+  /** O collector manda "fonte: erro; fonte: erro" ou null. */
+  erros: string | Record<string, string> | null
   rodando: boolean
 }
 
