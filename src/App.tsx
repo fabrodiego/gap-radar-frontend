@@ -740,7 +740,14 @@ function FontesStatus({
   const quando = coleta
     ? new Date(coleta.fim ?? coleta.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
     : null
-  const falhas = coleta ? Object.entries(coleta.erros) : []
+  const falhas: [string, string][] = !coleta?.erros
+    ? []
+    : typeof coleta.erros === 'string'
+      ? coleta.erros.split('; ').filter(Boolean).map((e): [string, string] => {
+          const i = e.indexOf(': ')
+          return i < 0 ? ['coleta', e] : [e.slice(0, i), e.slice(i + 2)]
+        })
+      : Object.entries(coleta.erros)
   return (
     <div className="fontes">
       <p className="fontes-resumo">
