@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 1rem 0.6rem;
+  background: var(--fundo);
+  border-bottom: 1px solid var(--linha);
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tinta);
+  text-decoration: none;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 700;
+}
+.abas,
+.acoes {
+  display: flex;
+  gap: 0.25rem;
+}
+.acoes {
+  margin-left: auto;
+}
+.abas a,
+.acoes a {
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+.abas a:hover,
+.acoes a:hover {
+  background: var(--hover);
+}
+.abas a.ativa,
+.acoes a.ativa {
+  color: var(--realce-texto);
+  background: var(--realce);
+  box-shadow: var(--glow);
+}
+.conteudo {
+  padding: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+.conteudo.cheio {
+  max-width: none;
+  padding: 0;
+}
+
+/* Celular: abas embaixo, como no app atual (respeita a área segura do iPhone). */
+@media (max-width: 640px) {
+  .abas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: space-around;
+    padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+    background: var(--folha);
+    border-top: 1px solid var(--linha);
+  }
+  .conteudo {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  .marca span {
+    display: none;
+  }
+}

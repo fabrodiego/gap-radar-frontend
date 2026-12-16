@@ -1,0 +1,85 @@
+/* Tokens do GapRadar (os mesmos do React): tema escuro, preto + ciano. */
+:root {
+  --fundo: #07090d;
+  --folha: #0f151d;
+  --tinta: #e8f1f5;
+  --tinta-suave: #9fb3bf;
+  --linha: #1f2a36;
+  --radar: #22d3ee;
+  --radar-forte: #06b6d4;
+  --glow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 0 18px rgba(34, 211, 238, 0.18);
+  --combina: #34d399;
+  --combina-claro: #0e2a22;
+  --parcial: #fbbf24;
+  --parcial-claro: #2e2410;
+  --fora: #94a3b0;
+  --fora-claro: #141c26;
+  --erro: #f87171;
+  --erro-claro: #331618;
+  --forte: #0b1219;
+  --sobre-radar: #031a1f;
+  --sobre-combina: #04231a;
+  --realce: #0c2a33;
+  --realce-texto: #67e8f9;
+  --hover: #141d28;
+  --campo: #0b1118;
+  --campo-leitura: #0b1118;
+  --barra-fora: #3a4a5a;
+  --tracejado: #2c3a48;
+  --raia-candidatado-clara: #121b26;
+  --encerrada: #1a2430;
+  color-scheme: dark;
+
+  --titulo: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
+  --texto: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+
+  font-family: var(--texto);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  line-height: 1.2;
+}
+a {
+  color: var(--radar);
+}
+:focus-visible {
+  outline: 2px solid var(--radar);
+  outline-offset: 2px;
+}
+.nota {
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+.cartao {
+  background: var(--folha);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
