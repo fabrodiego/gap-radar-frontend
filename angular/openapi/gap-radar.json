@@ -1,0 +1,1623 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "paths": {
+    "/api/perfis/{pessoa}": {
+      "get": {
+        "tags": [
+          "pessoa-controller"
+        ],
+        "operationId": "obter",
+        "parameters": [
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilPessoa"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "pessoa-controller"
+        ],
+        "operationId": "atualizar",
+        "parameters": [
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinksPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilPessoa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}/candidaturas/{pessoa}/iniciar": {
+      "post": {
+        "tags": [
+          "candidatura-controller"
+        ],
+        "operationId": "iniciar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Candidatura"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}/candidaturas/{pessoa}/concluir": {
+      "post": {
+        "tags": [
+          "candidatura-controller"
+        ],
+        "operationId": "concluir",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Candidatura"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/importar": {
+      "post": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "importar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportarPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VagaComSalario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/perfis/{pessoa}/curriculo": {
+      "post": {
+        "tags": [
+          "pessoa-controller"
+        ],
+        "operationId": "curriculo",
+        "parameters": [
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "CURRICULO"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arquivo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "arquivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilPessoa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/perfil/reclassificar": {
+      "post": {
+        "tags": [
+          "painel-controller"
+        ],
+        "operationId": "reclassificar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": [
+          "login-controller"
+        ],
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": [
+          "login-controller"
+        ],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coleta": {
+      "post": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "coletar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coletar": {
+      "post": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "coletar_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "detalhe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "mudarStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusPedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VagaComSalario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs/favicon.svg": {
+      "get": {
+        "tags": [
+          "docs-controller"
+        ],
+        "operationId": "favicon",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs/": {
+      "get": {
+        "tags": [
+          "docs-controller"
+        ],
+        "operationId": "docs",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "tags": [
+          "docs-controller"
+        ],
+        "operationId": "docs_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/versao": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "versao",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "listar",
+        "parameters": [
+          {
+            "name": "segmento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMACAO",
+                "DADOS",
+                "QA",
+                "DEVOPS",
+                "INFRA",
+                "OUTRO"
+              ]
+            }
+          },
+          {
+            "name": "encerradas",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VagaComSalario"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}/match": {
+      "get": {
+        "tags": [
+          "candidatura-controller"
+        ],
+        "operationId": "match",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Detalhe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}/candidaturas": {
+      "get": {
+        "tags": [
+          "candidatura-controller"
+        ],
+        "operationId": "listar_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Candidatura"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/{id}/candidaturas/{pessoa}/pdf": {
+      "get": {
+        "tags": [
+          "candidatura-controller"
+        ],
+        "operationId": "pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pessoa",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vagas/segmentos": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "contagemPorSegmento",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorio": {
+      "get": {
+        "tags": [
+          "painel-controller"
+        ],
+        "operationId": "relatorio",
+        "parameters": [
+          {
+            "name": "semana",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "trilha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "dev"
+            }
+          },
+          {
+            "name": "segmento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMACAO",
+                "DADOS",
+                "QA",
+                "DEVOPS",
+                "INFRA",
+                "OUTRO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/perfis": {
+      "get": {
+        "tags": [
+          "pessoa-controller"
+        ],
+        "operationId": "listar_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PerfilPessoa"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/perfil": {
+      "get": {
+        "tags": [
+          "painel-controller"
+        ],
+        "operationId": "perfil",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mercado/tendencia": {
+      "get": {
+        "tags": [
+          "mercado-controller"
+        ],
+        "operationId": "tendencia",
+        "parameters": [
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 6
+            }
+          },
+          {
+            "name": "segmento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMACAO",
+                "DADOS",
+                "QA",
+                "DEVOPS",
+                "INFRA",
+                "OUTRO"
+              ]
+            }
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tendencia"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links-busca": {
+      "get": {
+        "tags": [
+          "painel-controller"
+        ],
+        "operationId": "links",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkBusca"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard-controller"
+        ],
+        "operationId": "dashboard",
+        "parameters": [
+          {
+            "name": "dias",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 30
+            }
+          },
+          {
+            "name": "segmento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMACAO",
+                "DADOS",
+                "QA",
+                "DEVOPS",
+                "INFRA",
+                "OUTRO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coleta/status": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "ultimaColeta",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coletar/ultima": {
+      "get": {
+        "tags": [
+          "vaga-controller"
+        ],
+        "operationId": "ultimaColeta_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LinksPedido": {
+        "type": "object",
+        "properties": {
+          "linkedin": {
+            "type": "string"
+          },
+          "github": {
+            "type": "string"
+          }
+        }
+      },
+      "PerfilPessoa": {
+        "type": "object",
+        "properties": {
+          "pessoa": {
+            "type": "string",
+            "enum": [
+              "DIEGO",
+              "RAFAEL"
+            ]
+          },
+          "nome": {
+            "type": "string"
+          },
+          "linkedin": {
+            "type": "string"
+          },
+          "github": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "curriculoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "linkedinPdfEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Skill": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "CURRICULO",
+              "LINKEDIN_PDF",
+              "GITHUB"
+            ]
+          }
+        }
+      },
+      "Candidatura": {
+        "type": "object",
+        "properties": {
+          "pessoa": {
+            "type": "string",
+            "enum": [
+              "DIEGO",
+              "RAFAEL"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INICIADA",
+              "CONCLUIDA"
+            ]
+          },
+          "iniciadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "concluidaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ImportarPedido": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          }
+        }
+      },
+      "OutroSite": {
+        "type": "object",
+        "properties": {
+          "fonte": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "Resumo": {
+        "type": "object",
+        "properties": {
+          "pessoa": {
+            "type": "string",
+            "enum": [
+              "DIEGO",
+              "RAFAEL"
+            ]
+          },
+          "nota": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Salario": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "informado": {
+            "type": "boolean"
+          },
+          "nivel": {
+            "type": "string"
+          },
+          "pj": {
+            "type": "boolean"
+          },
+          "sugestao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "explicacao": {
+            "type": "string"
+          }
+        }
+      },
+      "VagaComSalario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "cidade": {
+            "type": "string"
+          },
+          "uf": {
+            "type": "string"
+          },
+          "modelo": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "publicadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "coletadaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "obrigatorias": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "desejaveis": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "faixa": {
+            "type": "string",
+            "enum": [
+              "COMBINA",
+              "PARCIAL",
+              "FORA"
+            ]
+          },
+          "faltando": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOVA",
+              "PREPARADA",
+              "CANDIDATADO",
+              "TESTE",
+              "ENTREVISTA",
+              "PROPOSTA",
+              "RECUSADO",
+              "DESCARTADA",
+              "ENCERRADA"
+            ]
+          },
+          "segmento": {
+            "type": "string",
+            "enum": [
+              "PROGRAMACAO",
+              "DADOS",
+              "QA",
+              "DEVOPS",
+              "INFRA",
+              "OUTRO"
+            ]
+          },
+          "aberta": {
+            "type": "boolean"
+          },
+          "salario": {
+            "$ref": "#/components/schemas/Salario"
+          },
+          "tambemEm": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutroSite"
+            }
+          },
+          "etapaDesde": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estudando": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trilha": {
+            "type": "string"
+          },
+          "match": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resumo"
+            }
+          },
+          "candidaturas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidatura"
+            }
+          }
+        }
+      },
+      "LoginPedido": {
+        "type": "object",
+        "properties": {
+          "senha": {
+            "type": "string"
+          }
+        }
+      },
+      "StatusPedido": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOVA",
+              "PREPARADA",
+              "CANDIDATADO",
+              "TESTE",
+              "ENTREVISTA",
+              "PROPOSTA",
+              "RECUSADO",
+              "DESCARTADA",
+              "ENCERRADA"
+            ]
+          }
+        }
+      },
+      "Detalhe": {
+        "type": "object",
+        "properties": {
+          "pessoa": {
+            "type": "string",
+            "enum": [
+              "DIEGO",
+              "RAFAEL"
+            ]
+          },
+          "nota": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "atende": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "faltam": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ContagemTech": {
+        "type": "object",
+        "properties": {
+          "tecnologia": {
+            "type": "string"
+          },
+          "vagas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nivel": {
+            "type": "string"
+          },
+          "liberaria": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Relatorio": {
+        "type": "object",
+        "properties": {
+          "semana": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalVagas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "porFaixa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContagemTech"
+            }
+          },
+          "topFaltando": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContagemTech"
+            }
+          },
+          "sugestoesProjeto": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "evolucao": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanaResumo"
+            }
+          }
+        }
+      },
+      "SemanaResumo": {
+        "type": "object",
+        "properties": {
+          "semana": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "combina": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "parcial": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fora": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SkillMes": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "vagas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "obrigatoria": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porMes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "SkillTotal": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "vagas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Tendencia": {
+        "type": "object",
+        "properties": {
+          "disponivel": {
+            "type": "boolean"
+          },
+          "segmento": {
+            "type": "string",
+            "enum": [
+              "PROGRAMACAO",
+              "DADOS",
+              "QA",
+              "DEVOPS",
+              "INFRA",
+              "OUTRO"
+            ]
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vagasPorMes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillMes"
+            }
+          },
+          "porSegmento": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SkillTotal"
+              }
+            }
+          }
+        }
+      },
+      "LinkBusca": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string"
+          },
+          "rotulo": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "trilha": {
+            "type": "string"
+          }
+        }
+      },
+      "Contagem": {
+        "type": "object",
+        "properties": {
+          "iniciadas": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "concluidas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "segmento": {
+            "type": "string",
+            "enum": [
+              "PROGRAMACAO",
+              "DADOS",
+              "QA",
+              "DEVOPS",
+              "INFRA",
+              "OUTRO"
+            ]
+          },
+          "vagasPorSegmento": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentoTotal"
+            }
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchTotais"
+          },
+          "topGaps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Gap"
+              }
+            }
+          },
+          "gapsPorSegmento": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Gap"
+                }
+              }
+            }
+          },
+          "candidaturas": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Contagem"
+            }
+          },
+          "novasPorDia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaTotal"
+            }
+          }
+        }
+      },
+      "DiaTotal": {
+        "type": "object",
+        "properties": {
+          "dia": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Gap": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "vagas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MatchTotais": {
+        "type": "object",
+        "properties": {
+          "DIEGO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "RAFAEL": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AMBOS": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "NENHUM": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SegmentoTotal": {
+        "type": "object",
+        "properties": {
+          "segmento": {
+            "type": "string",
+            "enum": [
+              "PROGRAMACAO",
+              "DADOS",
+              "QA",
+              "DEVOPS",
+              "INFRA",
+              "OUTRO"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      }
+    }
+  }
+}

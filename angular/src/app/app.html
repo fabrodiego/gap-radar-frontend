@@ -1,0 +1,26 @@
+@if (comNavegacao()) {
+  <header class="topo">
+    <a routerLink="/" class="marca" aria-label="GapRadar, início">
+      <img src="logo-gapradar.svg" alt="" width="28" height="28" />
+      <span>GapRadar</span>
+    </a>
+    <nav class="abas" aria-label="Seções">
+      @for (a of abas; track a.rota) {
+        <a
+          [routerLink]="a.rota"
+          routerLinkActive="ativa"
+          [routerLinkActiveOptions]="{ exact: a.exata }"
+          ariaCurrentWhenActive="page"
+          >{{ a.rotulo }}</a
+        >
+      }
+    </nav>
+    <div class="acoes">
+      <a routerLink="/colar-vaga" routerLinkActive="ativa">Colar vaga</a>
+      <a routerLink="/coleta" routerLinkActive="ativa">Coleta</a>
+    </div>
+  </header>
+}
+<main class="conteudo" [class.cheio]="!comNavegacao()">
+  <router-outlet />
+</main>

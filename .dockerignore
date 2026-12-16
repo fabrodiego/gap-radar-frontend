@@ -6,3 +6,6 @@ dist
 .DS_Store
 Dockerfile
 .dockerignore
+angular/node_modules
+angular/dist
+angular/.angular
