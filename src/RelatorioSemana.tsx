@@ -1,19 +1,33 @@
 import { useEffect, useState } from 'react'
-import { api, type Relatorio, type Trilha } from './api'
+import { api, SEGMENTOS, type Relatorio, type Segmento, type Trilha } from './api'
 
 const NIVEL = { usa: 'você usa', basico: 'você sabe o básico', estudo: 'você está estudando' }
 
 export function RelatorioSemana({ trilha = 'dev' }: { trilha?: Trilha }) {
   const [r, setR] = useState<Relatorio | null>(null)
+  const [segmento, setSegmento] = useState<Segmento | ''>('')
   const [erro, setErro] = useState<string | null>(null)
 
   useEffect(() => {
     setR(null)
-    api.relatorio(trilha).then(setR).catch((e) => setErro((e as Error).message))
-  }, [trilha])
+    setErro(null)
+    api.relatorio(trilha, segmento || null).then(setR).catch((e) => setErro((e as Error).message))
+  }, [trilha, segmento])
 
-  if (erro) return <main className="relatorio"><p className="erro">{erro}</p></main>
-  if (!r) return <main className="relatorio"><p className="nota">Carregando…</p></main>
+  const filtro = (
+    <label className="dash-seg">
+      <span>Segmento</span>
+      <select value={segmento} onChange={(e) => setSegmento(e.target.value as Segmento | '')}>
+        <option value="">Da trilha</option>
+        {SEGMENTOS.map((x) => (
+          <option key={x.valor} value={x.valor}>{x.rotulo}</option>
+        ))}
+      </select>
+    </label>
+  )
+
+  if (erro) return <main className="relatorio">{filtro}<p className="erro">{erro}</p></main>
+  if (!r) return <main className="relatorio">{filtro}<p className="nota">Carregando…</p></main>
 
   const semana = new Date(r.semana + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
   const ranking = r.ranking.slice(0, 15)
@@ -22,6 +36,7 @@ export function RelatorioSemana({ trilha = 'dev' }: { trilha?: Trilha }) {
 
   return (
     <main className="relatorio">
+      {filtro}
       <h1>Semana de {semana}</h1>
       <p className="relatorio-sub">
         {r.totalVagas === 0

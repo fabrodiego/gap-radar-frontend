@@ -74,10 +74,18 @@ export interface MatchDetalhe {
 /** Nota mínima para dizer que a pessoa dá match com a vaga. */
 export const NOTA_MATCH = 60
 
+export interface Gap {
+  skill: string
+  vagas: number
+}
+
 export interface Dashboard {
+  segmento?: string | null
   vagasPorSegmento: { segmento: string; total: number }[]
   match: { DIEGO: number; RAFAEL: number; AMBOS: number; NENHUM: number }
-  topGaps: Record<'DIEGO' | 'RAFAEL', { skill: string; vagas: number }[]>
+  topGaps: Record<'DIEGO' | 'RAFAEL', Gap[]>
+  /** Top gaps de cada pessoa em cada segmento (não depende do recorte). */
+  gapsPorSegmento?: Record<string, Partial<Record<'DIEGO' | 'RAFAEL', Gap[]>>>
   candidaturas: Record<'DIEGO' | 'RAFAEL', { iniciadas: number; concluidas: number }>
   novasPorDia: { dia: string; total: number }[]
 }
@@ -196,6 +204,16 @@ export interface ContagemTech {
   liberaria: number
 }
 
+/** O que o mercado pede mês a mês, do arquivo de requisitos (vagas encerradas também contam). */
+export interface Tendencia {
+  disponivel: boolean
+  segmento?: string | null
+  meses: string[]
+  vagasPorMes: number[]
+  skills: { skill: string; vagas: number; obrigatoria: number; porMes: number[] }[]
+  porSegmento: Record<string, Gap[]>
+}
+
 export interface Relatorio {
   semana: string
   totalVagas: number
@@ -286,7 +304,10 @@ export const api = {
     pedir<Candidatura>(`/api/vagas/${id}/candidaturas/${p}/iniciar`, { method: 'POST' }),
   concluirCandidatura: (id: string, p: string) =>
     pedir<Candidatura>(`/api/vagas/${id}/candidaturas/${p}/concluir`, { method: 'POST' }),
-  dashboard: (dias: number) => pedir<Dashboard>(`/api/dashboard?dias=${dias}`),
+  dashboard: (dias: number, segmento?: Segmento | null) =>
+    pedir<Dashboard>(`/api/dashboard?dias=${dias}${segmento ? `&segmento=${segmento}` : ''}`),
+  tendencia: (meses: number, segmento?: Segmento | null) =>
+    pedir<Tendencia>(`/api/mercado/tendencia?meses=${meses}${segmento ? `&segmento=${segmento}` : ''}`),
   segmentos: () => pedir<Record<string, number>>('/api/vagas/segmentos'),
   vagas: (encerradas = false) => pedir<Vaga[]>(encerradas ? '/api/vagas?encerradas=true' : '/api/vagas'),
   detalhe: (id: string) =>
@@ -300,7 +321,8 @@ export const api = {
 
   status: (id: string, status: Status) =>
     pedir<Vaga>(`/api/vagas/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  relatorio: (trilha: Trilha = 'dev') => pedir<Relatorio>(`/api/relatorio?trilha=${trilha}`),
+  relatorio: (trilha: Trilha = 'dev', segmento?: Segmento | null) =>
+    pedir<Relatorio>(`/api/relatorio?trilha=${trilha}${segmento ? `&segmento=${segmento}` : ''}`),
   links: () => pedir<LinkBusca[]>('/api/links-busca'),
   perfil: () => pedir<PerfilInfo>('/api/perfil'),
   reclassificar: () => pedir<{ vagas: number }>('/api/perfil/reclassificar', { method: 'POST' }),
