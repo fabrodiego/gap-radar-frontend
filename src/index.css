@@ -1864,3 +1864,87 @@ body {
   font-size: 0.85rem;
   color: var(--tinta-suave);
 }
+
+/* Dashboard e relatório por segmento */
+.dash-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dash-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+.dash-seg select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--campo);
+  color: var(--tinta);
+}
+.dash-seg select:focus-visible {
+  outline: 2px solid var(--radar);
+  outline-offset: 1px;
+}
+.relatorio > .dash-seg {
+  margin-bottom: 0.75rem;
+}
+.dash-seg-gaps {
+  border-top: 1px solid var(--linha);
+  padding-top: 0.5rem;
+}
+.dash-seg-gaps h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--realce-texto);
+}
+.dash-seg-linha {
+  margin: 0.2rem 0;
+  font-size: 0.88rem;
+}
+.tendencia-rolagem {
+  overflow-x: auto;
+}
+.tendencia {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.tendencia caption {
+  text-align: left;
+  caption-side: top;
+  margin-bottom: 0.4rem;
+}
+.tendencia th,
+.tendencia td {
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid var(--linha);
+  text-align: right;
+  white-space: nowrap;
+}
+.tendencia th[scope='row'],
+.tendencia thead th:first-child {
+  text-align: left;
+}
+.tendencia thead th {
+  color: var(--tinta-suave);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.tendencia tfoot th,
+.tendencia tfoot td {
+  color: var(--tinta-suave);
+  border-bottom: 0;
+}
+.faisca {
+  width: 60px;
+  height: 16px;
+  display: block;
+  margin-left: auto;
+}
