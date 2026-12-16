@@ -27,11 +27,11 @@ npm run build      # gera dist/gap-radar/browser, com o service worker (PWA)
 O contrato é o OpenAPI da API. Quando a API mudar:
 
 ```bash
-curl -s https://api-gap-radar.fabrodiego.com/v3/api-docs | python3 -m json.tool > openapi/gap-radar.json
+curl -s https://api-gap-radar.fabrodiego.com/v3/api-docs > openapi/gap-radar.json
 npm run api:gerar
 ```
 
-Tire o campo `servers` do JSON antes de gerar: o front e a API ficam no mesmo domínio e o cliente usa caminhos relativos (`/api/...`).
+O `api:gerar` passa antes pelo `openapi/normalizar.mjs`: tira o `servers` (front e API no mesmo domínio, caminhos relativos) e troca o tipo `*/*` que o springdoc publica por `application/json`, senão o cliente leria as respostas como Blob.
 
 ## PWA
 
