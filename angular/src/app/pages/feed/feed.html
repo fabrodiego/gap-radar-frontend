@@ -1,0 +1,209 @@
+<section class="coluna-lista">
+  @if (erro()) {
+    <div class="faixa-erro" role="alert">{{ erro() }}</div>
+  }
+
+  <div class="segmentos" role="tablist" aria-label="Segmento da vaga">
+    @for (a of abasSegmento; track a.valor) {
+      <button role="tab" [attr.aria-selected]="segmento() === a.valor" (click)="escolherSegmento(a.valor, $event)">
+        {{ a.rotulo }}
+        @if (a.valor === 'TODAS' ? totalContagem() : contagem()[a.valor]; as n) {
+          <span class="badge">{{ n }}</span>
+        }
+      </button>
+    }
+  </div>
+  @if (descricaoSegmento()) {
+    <p class="segmento-desc">{{ descricaoSegmento() }}</p>
+  }
+
+  <div class="abertura">
+    <h1>
+      @if (novasHoje().length === 0) {
+        Nenhuma vaga nova hoje
+      } @else {
+        {{ novasHoje().length }} {{ novasHoje().length === 1 ? 'vaga nova' : 'vagas novas' }} hoje · {{ comMatchHoje() }} com match
+      }
+    </h1>
+    @if (qtdNovas() > 0) {
+      <p class="novidades">
+        <span class="selo-nova">{{ qtdNovas() }}</span>
+        {{ qtdNovas() === 1 ? 'vaga chegou' : 'vagas chegaram' }} desde a sua última visita.
+        <button class="link" (click)="soNovas.set(!soNovas())" [attr.aria-pressed]="soNovas()">
+          {{ soNovas() ? 'Mostrar todas' : 'Ver só as novas' }}
+        </button>
+      </p>
+    }
+  </div>
+
+  <button
+    class="btn secundario filtros-botao"
+    [attr.aria-expanded]="filtrosAberto()"
+    aria-controls="painel-filtros"
+    (click)="filtrosAberto.set(!filtrosAberto())"
+  >
+    Filtros
+    @if (nFiltros() > 0) {
+      <span class="badge" [attr.aria-label]="nFiltros() + ' ativos'">{{ nFiltros() }}</span>
+    }
+  </button>
+  <div class="filtros" [class.recolhido]="!filtrosAberto()" id="painel-filtros">
+    <input
+      type="search"
+      placeholder="Filtrar por cargo, empresa, cidade ou tecnologia"
+      aria-label="Filtrar vagas"
+      [ngModel]="busca()"
+      (ngModelChange)="busca.set($event)"
+    />
+    <div class="atalhos" role="group" aria-label="Onde">
+      @for (l of locais; track l[0]) {
+        <button class="atalho" [class.ligado]="local() === l[0]" [attr.aria-pressed]="local() === l[0]" (click)="local.set(l[0])">
+          {{ l[1] }}
+        </button>
+      }
+    </div>
+    <div class="atalhos" role="group" aria-label="Match">
+      @for (m of filtrosMatch; track m[0]) {
+        <button class="atalho" [class.ligado]="matchF() === m[0]" [attr.aria-pressed]="matchF() === m[0]" (click)="matchF.set(m[0])">
+          {{ m[1] }}
+        </button>
+      }
+    </div>
+    <label>
+      Site
+      <select [ngModel]="fonte()" (ngModelChange)="fonte.set($event)">
+        <option value="">Todos</option>
+        @for (f of fontes(); track f) {
+          <option [value]="f">{{ f }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Ordenar por
+      <select [ngModel]="ordem()" (ngModelChange)="ordem.set($event)">
+        <option value="nota">Maior nota</option>
+        <option value="data">Mais recentes</option>
+        <option value="salario">Maior salário</option>
+      </select>
+    </label>
+    <label><input type="checkbox" [checked]="soHoje()" (change)="soHoje.set($any($event.target).checked)" /> Só de hoje</label>
+    <label>
+      <input type="checkbox" [checked]="mostrarDescartadas()" (change)="alternarDescartadas($any($event.target).checked)" />
+      Mostrar descartadas e encerradas
+    </label>
+    @if (qtdAntigas() > 0) {
+      <label>
+        <input type="checkbox" [checked]="mostrarAntigas()" (change)="mostrarAntigas.set($any($event.target).checked)" />
+        Mostrar {{ qtdAntigas() === 1 ? 'a vaga' : 'as ' + qtdAntigas() + ' vagas' }} com mais de {{ diasMaximos }} dias
+      </label>
+    }
+    @if (filtrando()) {
+      <button class="link" (click)="limparFiltros()">Limpar filtros</button>
+    }
+  </div>
+
+  @for (g of grupos; track g.grupo) {
+    <section [class]="'raia raia-' + g.classe">
+      <header class="raia-cabeca">
+        <h2>{{ g.titulo }} <span class="contagem">{{ porGrupo().get(g.grupo)?.length }}</span></h2>
+        <p>{{ g.dica }}</p>
+        @if (g.grupo === 'NENHUM') {
+          <button class="link" (click)="semMatchAberto.set(!semMatchAberto())" [attr.aria-expanded]="semMatchAberto()">
+            {{ semMatchAberto() ? 'Esconder' : 'Mostrar' }}
+          </button>
+        }
+      </header>
+      @if (g.grupo !== 'NENHUM' || semMatchAberto()) {
+        @if (!carregado()) {
+          <p class="vazio">Carregando…</p>
+        } @else if (porGrupo().get(g.grupo)?.length === 0) {
+          <p class="vazio">
+            {{ filtrando() ? 'Nenhuma vaga neste grupo com esses filtros.' : 'Nenhuma vaga neste grupo. Busque vagas na Coleta ou cole uma vaga.' }}
+          </p>
+        } @else {
+          <ul class="linhas">
+            @for (v of porGrupo().get(g.grupo); track v.id) {
+              <ng-container *ngTemplateOutlet="linha; context: { $implicit: v }" />
+            }
+          </ul>
+        }
+      }
+    </section>
+  }
+
+  @if (candidatadas().length > 0) {
+    <section class="raia raia-candidatado">
+      <header class="raia-cabeca">
+        <h2>Já me candidatei <span class="contagem">{{ candidatadas().length }}</span></h2>
+        <p>Mude a situação da vaga a cada etapa: teste, entrevista, proposta ou recusa.</p>
+        <button class="link" (click)="candidatadasAberto.set(!candidatadasAberto())" [attr.aria-expanded]="candidatadasAberto()">
+          {{ candidatadasAberto() ? 'Esconder' : 'Mostrar' }}
+        </button>
+      </header>
+      @if (candidatadasAberto()) {
+        <ul class="linhas">
+          @for (v of candidatadas(); track v.id) {
+            <ng-container *ngTemplateOutlet="linha; context: { $implicit: v }" />
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="buscar-fora">
+    <h2>Buscar nos outros sites</h2>
+    <p>LinkedIn e Indeed não deixam a busca automática. Abra a busca já filtrada e, quando achar uma vaga boa, use “Colar vaga”.</p>
+    <ul>
+      @for (l of links(); track l.url) {
+        <li><a [href]="l.url" target="_blank" rel="noreferrer">{{ l.rotulo }}</a></li>
+      }
+    </ul>
+  </section>
+</section>
+
+<ng-template #linha let-v>
+  <li class="item-linha">
+    <button [class]="'linha st-' + v.status.toLowerCase()" (click)="abrir(v)">
+      <span class="linha-titulo">
+        @if (ehNova(v)) {
+          <span class="selo-nova">Nova</span>
+        }
+        {{ v.titulo }}
+      </span>
+      <span class="linha-meta">{{ meta(v) }}</span>
+      <span class="linha-idade" [class.velha]="idade(v).velha" [class.sem-data]="idade(v).semData">{{ idade(v).texto }}</span>
+      <span class="linha-chips">
+        @if (v.salario.nivel) {
+          <span class="chip">{{ rotuloNivel(v.salario.nivel) }}</span>
+        }
+        @for (m of v.match ?? []; track m.pessoa) {
+          <span class="chip chip-match" [class.chip-fraco]="m.nota < notaMatch">{{ nomePessoa(m.pessoa) }} {{ m.nota }}</span>
+        }
+        @if (matchDosDois(v)) {
+          <span class="chip chip-ambos">Match dos dois</span>
+        }
+        @for (c of v.candidaturas ?? []; track c.pessoa) {
+          <span class="chip chip-cand">{{ nomePessoa(c.pessoa) }}: {{ c.status === 'CONCLUIDA' ? 'concluída' : 'iniciada' }}</span>
+        }
+      </span>
+      <span class="linha-salario">
+        {{ faixaEmReais(v.salario) }}
+        {{ v.salario.informado ? ' (informado na vaga)' : ' (estimativa ' + v.salario.nivel.toLowerCase() + ')' }}
+      </span>
+      @if (textoFalta(v)) {
+        <span class="linha-falta">{{ textoFalta(v) }}</span>
+      }
+      @if (v.aberta === false && v.status !== 'ENCERRADA') {
+        <span class="selo selo-encerrada">Encerrada</span>
+      }
+      @if (v.status !== 'NOVA') {
+        <span [class]="'selo selo-' + v.status.toLowerCase()">
+          {{ rotuloStatus(v.status) }}
+          @if (emCandidatura(v.status) && v.etapaDesde) {
+            · {{ dataCurta(v.etapaDesde) }}
+          }
+        </span>
+      }
+    </button>
+  </li>
+</ng-template>
