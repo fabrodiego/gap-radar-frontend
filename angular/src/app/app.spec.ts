@@ -28,6 +28,6 @@ describe('App', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.topo')).toBeNull();
-    expect(el.querySelector('h1')?.textContent).toContain('Login');
+    expect(el.querySelector('#senha')).not.toBeNull();
   });
 });
