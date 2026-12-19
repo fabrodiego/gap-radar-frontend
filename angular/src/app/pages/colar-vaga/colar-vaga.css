@@ -1,0 +1,33 @@
+.colar {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+}
+.colar h1 {
+  margin-top: 0;
+}
+.colar form {
+  display: grid;
+  gap: 0.8rem;
+}
+.colar label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+.colar textarea,
+.colar input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--campo);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.colar-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

@@ -8,23 +8,32 @@ import { listar1 } from '../api/fn/candidatura-controller/listar-1';
 import { match } from '../api/fn/candidatura-controller/match';
 import { login } from '../api/fn/login-controller/login';
 import { logout } from '../api/fn/login-controller/logout';
+import { dashboard } from '../api/fn/dashboard-controller/dashboard';
+import { tendencia } from '../api/fn/mercado-controller/tendencia';
 import { links } from '../api/fn/painel-controller/links';
+import { relatorio } from '../api/fn/painel-controller/relatorio';
 import { atualizar } from '../api/fn/pessoa-controller/atualizar';
 import { obter } from '../api/fn/pessoa-controller/obter';
 import { contagemPorSegmento } from '../api/fn/vaga-controller/contagem-por-segmento';
 import { detalhe } from '../api/fn/vaga-controller/detalhe';
+import { importar } from '../api/fn/vaga-controller/importar';
 import { listar } from '../api/fn/vaga-controller/listar';
 import { mudarStatus } from '../api/fn/vaga-controller/mudar-status';
 import type {
   Candidatura,
+  Dashboard,
   Etapa,
   LinkBusca,
   MatchDetalhe,
   PerfilPessoa,
   Pessoa,
+  Relatorio,
   Status,
+  Tendencia,
+  Trilha,
   Vaga,
 } from './tipos';
+import type { Segmento } from './segmentos';
 
 /**
  * Porta de entrada das telas para a API. Chama o cliente gerado do OpenAPI e devolve os tipos da tela (os modelos
@@ -61,6 +70,22 @@ export class GapRadar {
 
   async links(): Promise<LinkBusca[]> {
     return (await this.api.invoke(links)) as unknown as LinkBusca[];
+  }
+
+  async importar(url: string, texto: string): Promise<Vaga> {
+    return (await this.api.invoke(importar, { body: { url, texto } })) as unknown as Vaga;
+  }
+
+  async dashboard(dias: number, segmento?: Segmento): Promise<Dashboard> {
+    return (await this.api.invoke(dashboard, { dias, segmento })) as unknown as Dashboard;
+  }
+
+  async tendencia(meses: number, segmento?: Segmento): Promise<Tendencia> {
+    return (await this.api.invoke(tendencia, { meses, segmento })) as unknown as Tendencia;
+  }
+
+  async relatorio(trilha: Trilha, segmento?: Segmento): Promise<Relatorio> {
+    return (await this.api.invoke(relatorio, { trilha, segmento })) as unknown as Relatorio;
   }
 
   async match(id: string): Promise<MatchDetalhe[]> {
