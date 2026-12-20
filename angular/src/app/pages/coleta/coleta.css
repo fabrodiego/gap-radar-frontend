@@ -1,0 +1,64 @@
+.coleta {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.cartao p {
+  margin: 0.3rem 0;
+}
+.falhas {
+  margin-top: 0.6rem;
+  color: var(--parcial);
+  font-size: 0.9rem;
+}
+.falhas summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.erro-coleta {
+  background: var(--erro-claro);
+  color: var(--erro);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.erro-coleta p {
+  margin: 0 0 0.6rem;
+}
+.btn {
+  min-height: 44px;
+}
+.buscar {
+  background: var(--radar);
+  color: var(--sobre-radar);
+}
+.progresso {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--radar), transparent) no-repeat;
+  background-size: 40% 100%;
+  background-color: var(--linha);
+  animation: varrer 1.2s linear infinite;
+}
+@keyframes varrer {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+/* sem animação fica só o texto do botão */
+@media (prefers-reduced-motion: reduce) {
+  .progresso {
+    display: none;
+  }
+}
+.resultado {
+  color: var(--combina);
+  font-weight: 700;
+  margin: 0;
+}

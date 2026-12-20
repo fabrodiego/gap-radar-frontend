@@ -1,0 +1,53 @@
+<section class="coleta">
+  <h1>Coleta</h1>
+
+  <div class="cartao">
+    @if (carregando()) {
+      <p class="nota">Carregando…</p>
+    } @else if (coleta()) {
+      @if (ultima(); as texto) {
+        <p>Última coleta: {{ texto }}</p>
+      } @else {
+        <p>Nenhuma coleta feita ainda.</p>
+      }
+      @if (proxima(); as texto) {
+        <p class="nota">Próxima coleta automática: {{ texto }}</p>
+      }
+      @if (falhas().length) {
+        <details class="falhas">
+          <summary>Algumas fontes falharam na última coleta ({{ falhas().length }})</summary>
+          <ul>
+            @for (f of falhas(); track $index) {
+              <li>{{ f }}</li>
+            }
+          </ul>
+        </details>
+      }
+    }
+  </div>
+
+  @if (erro(); as e) {
+    <div class="erro-coleta" role="alert">
+      <p>{{ e.mensagem }}</p>
+      <button
+        type="button"
+        class="btn secundario"
+        (click)="e.repetir === 'buscar' ? buscar() : carregar()"
+      >
+        Tentar de novo
+      </button>
+    </div>
+  }
+
+  <button type="button" class="btn primario buscar" [disabled]="buscando()" (click)="buscar()">
+    {{ buscando() ? 'Buscando vagas…' : 'Buscar vagas agora' }}
+  </button>
+  @if (buscando()) {
+    <div class="progresso" role="progressbar" aria-label="Buscando vagas"></div>
+  }
+  <div role="status">
+    @if (resultado(); as texto) {
+      <p class="resultado">{{ texto }}</p>
+    }
+  </div>
+</section>
