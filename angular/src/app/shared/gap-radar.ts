@@ -14,6 +14,8 @@ import { links } from '../api/fn/painel-controller/links';
 import { relatorio } from '../api/fn/painel-controller/relatorio';
 import { atualizar } from '../api/fn/pessoa-controller/atualizar';
 import { obter } from '../api/fn/pessoa-controller/obter';
+import { coletar } from '../api/fn/vaga-controller/coletar';
+import { ultimaColeta } from '../api/fn/vaga-controller/ultima-coleta';
 import { contagemPorSegmento } from '../api/fn/vaga-controller/contagem-por-segmento';
 import { detalhe } from '../api/fn/vaga-controller/detalhe';
 import { importar } from '../api/fn/vaga-controller/importar';
@@ -34,6 +36,19 @@ import type {
   Vaga,
 } from './tipos';
 import type { Segmento } from './segmentos';
+
+/** Última coleta e a próxima agendada. Sem nenhuma coleta ainda, só vêm {@code rodando} e {@code proximaEm}. */
+export interface EstadoColeta {
+  inicio?: string | number;
+  fim?: string | number | null;
+  novas?: number;
+  encerradas?: number;
+  /** O collector manda "fonte: erro; fonte: erro" ou null. */
+  erros?: string | Record<string, string> | null;
+  rodando: boolean;
+  /** Epoch em milissegundos. */
+  proximaEm?: number | null;
+}
 
 /**
  * Porta de entrada das telas para a API. Chama o cliente gerado do OpenAPI e devolve os tipos da tela (os modelos
@@ -74,6 +89,14 @@ export class GapRadar {
 
   async importar(url: string, texto: string): Promise<Vaga> {
     return (await this.api.invoke(importar, { body: { url, texto } })) as unknown as Vaga;
+  }
+
+  coletar(): Promise<unknown> {
+    return this.api.invoke(coletar);
+  }
+
+  async ultimaColeta(): Promise<EstadoColeta | null> {
+    return (await this.api.invoke(ultimaColeta)) as unknown as EstadoColeta | null;
   }
 
   async dashboard(dias: number, segmento?: Segmento): Promise<Dashboard> {
