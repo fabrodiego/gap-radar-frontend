@@ -4,13 +4,18 @@ Eu uso o GapRadar para achar vagas de tecnologia e ver, em cada uma, o que me fa
 
 
 ## Stack
-React 19, TypeScript e Vite. Tema escuro com ciano, sem dependência de biblioteca de gráficos.
+Angular 22 (componentes standalone, signals, sem zone.js), TypeScript e PWA com o service worker do Angular. O cliente da API é gerado do OpenAPI. Tema escuro com ciano, sem dependência de biblioteca de gráficos. O app fica em `angular/` (detalhes em `angular/README.md`).
+
+A versão antiga em React (pasta `src/` na raiz) não vai mais para a imagem e sai num PR próprio.
 
 ## Rodar
+Precisa do Node 22.22 ou mais novo.
 ```
+cd angular
 npm ci
-npm run dev    # http://localhost:5173, com /api apontando para http://localhost:8080
-npm run build  # gera dist/
+npm start      # http://localhost:4200, com /api apontando para http://localhost:8080
+npm test
+npm run build  # gera dist/gap-radar/browser
 ```
 
 ## Docker
@@ -18,7 +23,7 @@ npm run build  # gera dist/
 docker build -t gap-radar-frontend .
 docker run --rm -p 8080:8080 gap-radar-frontend
 ```
-A imagem serve o `dist` com nginx, como usuário não-root, e responde `/healthz`.
+A imagem builda o Angular e serve `dist/gap-radar/browser` com nginx, como usuário não-root, e responde `/healthz`. O `index.html` e os arquivos do service worker vão sem cache; os arquivos com hash no nome têm cache de um ano.
 
 ## Autores
 
