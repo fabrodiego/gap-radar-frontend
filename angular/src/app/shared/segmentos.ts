@@ -13,3 +13,11 @@ export const SEGMENTOS: readonly { valor: Segmento; rotulo: string; descricao: s
 /** Código desconhecido (ou antigo, como DEV) cai em Outros. */
 export const segmentoConhecido = (c: string | null | undefined): Segmento =>
   SEGMENTOS.some((x) => x.valor === c) ? (c as Segmento) : 'OUTRO';
+
+/** Soma os totais por segmento na ordem das abas, juntando códigos antigos em Outros. */
+export function agruparSegmentos(itens: readonly { segmento: string; total: number }[]) {
+  const m = new Map<Segmento, number>();
+  for (const i of itens) m.set(segmentoConhecido(i.segmento), (m.get(segmentoConhecido(i.segmento)) ?? 0) + i.total);
+  return SEGMENTOS.filter((x) => m.has(x.valor)).map((x) => ({ segmento: x.valor, total: m.get(x.valor)! }));
+}
+export const rotuloSegmento = (c: string) => SEGMENTOS.find((x) => x.valor === c)?.rotulo ?? c;

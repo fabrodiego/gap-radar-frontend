@@ -1,0 +1,167 @@
+<div class="dash">
+  <header class="dash-topo">
+    <h1>Dashboard</h1>
+    <div class="dash-filtros">
+      <label class="dash-seg">
+        <span>Segmento</span>
+        <select #sel [value]="segmento()" (change)="segmento.set($any(sel.value))">
+          <option value="">Todos</option>
+          @for (x of segmentos; track x.valor) {
+            <option [value]="x.valor">{{ x.rotulo }}</option>
+          }
+        </select>
+      </label>
+      <div class="atalhos" role="group" aria-label="Período">
+        @for (p of periodos; track p) {
+          <button type="button" class="atalho" [class.ligado]="dias() === p" [attr.aria-pressed]="dias() === p" (click)="dias.set(p)">
+            {{ p }} dias
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (erro()) {
+    <p class="perfil-erro" role="alert">{{ erro() }}</p>
+  } @else if (d(); as dados) {
+    <ul class="dash-kpis">
+      @for (k of indicadores(); track k[0]) {
+        <li><strong>{{ k[1] }}</strong><span>{{ k[0] }}</span></li>
+      }
+    </ul>
+
+    <section class="dash-gaps" aria-label="O que mais falta">
+      <h2>O que mais falta</h2>
+      <p class="nota">Skills que aparecem nas vagas recentes e ainda não estão no perfil. Comece pelas do topo.</p>
+      <div class="dash-gaps-grade">
+        @for (g of gapsPessoa(); track g.pessoa) {
+          <div class="dash-card">
+            <h3>{{ nome(g.pessoa) }}</h3>
+            @if (g.itens.length === 0) {
+              <p class="nota">Nenhuma skill faltando.</p>
+            } @else {
+              <ul class="dash-barras">
+                @for (i of g.itens; track i.rotulo) {
+                  <li>
+                    <span class="dash-rot">{{ i.rotulo }}</span>
+                    <span class="dash-trilho" aria-hidden="true"><span [style.width.%]="i.largura" style="background: #fbbf24"></span></span>
+                    <span class="dash-val">{{ i.valor }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            <p class="nota">
+              Candidaturas: {{ dados.candidaturas[g.pessoa].iniciadas }} iniciadas,
+              {{ dados.candidaturas[g.pessoa].concluidas }} concluídas
+            </p>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (gapsSegmento().length > 0) {
+      <section class="dash-card" aria-label="Gaps por segmento">
+        <h2>Gaps por segmento</h2>
+        <p class="nota">O que mais falta em cada área, para escolher onde vale estudar.</p>
+        <div class="dash-gaps-grade">
+          @for (x of gapsSegmento(); track x.valor) {
+            <div class="dash-seg-gaps">
+              <h3>{{ x.rotulo }}</h3>
+              @for (p of pessoas; track p) {
+                <p class="dash-seg-linha"><strong>{{ nome(p) }}:</strong> {{ listaGaps(x.valor, p) }}</p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="dash-card" aria-label="Tendência do mercado">
+      <h2>Tendência do mercado{{ segmento() ? ': ' + rotuloSegmento(segmento()) : '' }}</h2>
+      @if (tendenciaFalhou()) {
+        <p class="nota">Não consegui carregar a tendência agora.</p>
+      } @else if (t(); as tend) {
+        @if (!tend.disponivel) {
+          <p class="nota">O histórico de requisitos ainda não está disponível. Ele começa a encher depois da próxima coleta.</p>
+        } @else if (tend.skills.length === 0) {
+          <p class="nota">Ainda não há requisitos arquivados neste recorte.</p>
+        } @else {
+          <div class="tendencia-rolagem">
+            <table class="tendencia">
+              <caption class="nota">Em quantas vagas cada skill apareceu por mês (vagas encerradas também contam).</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Skill</th>
+                  @for (m of tend.meses; track m) {
+                    <th scope="col">{{ mesCurto(m) }}</th>
+                  }
+                  <th scope="col">Evolução</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (x of tend.skills; track x.skill) {
+                  <tr>
+                    <th scope="row" [title]="x.vagas + ' vagas, obrigatória em ' + x.obrigatoria">{{ x.skill }}</th>
+                    @for (v of x.porMes; track $index) {
+                      <td>{{ v || '·' }}</td>
+                    }
+                    <td>
+                      <svg class="faisca" viewBox="0 0 60 16" aria-hidden="true">
+                        <polyline [attr.points]="pontos(x.porMes, maxTendencia())" fill="none" stroke="var(--radar)" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Vagas</th>
+                  @for (v of tend.vagasPorMes; track $index) {
+                    <td>{{ v }}</td>
+                  }
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      } @else {
+        <p class="nota">Carregando…</p>
+      }
+    </section>
+
+    <div class="dash-grade">
+      <section class="dash-card">
+        <h2>Vagas por segmento</h2>
+        <ul class="dash-barras">
+          @for (i of barrasSegmento(); track i.rotulo) {
+            <li>
+              <span class="dash-rot">{{ i.rotulo }}</span>
+              <span class="dash-trilho" aria-hidden="true"><span [style.width.%]="i.largura" style="background: #818cf8"></span></span>
+              <span class="dash-val">{{ i.valor }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="dash-card">
+        <h2>Vagas novas por dia</h2>
+        @if (diasGrafico(); as g) {
+          <figure class="dash-dias">
+            <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" [attr.aria-label]="'Vagas novas por dia, máximo ' + g.max">
+              @for (b of g.barras; track b.dia) {
+                <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.largura" [attr.height]="b.altura" fill="#818cf8">
+                  <title>{{ b.titulo }}</title>
+                </rect>
+              }
+            </svg>
+            @if (g.barras.length > 0) {
+              <figcaption><span>{{ g.primeiro }}</span><span>pico: {{ g.max }}</span><span>{{ g.ultimo }}</span></figcaption>
+            }
+          </figure>
+        }
+      </section>
+    </div>
+  } @else {
+    <p class="nota">Carregando…</p>
+  }
+</div>

@@ -190,3 +190,45 @@ export function hojeSP(iso: string, agora = new Date()) {
   const fmt = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   return fmt(new Date(iso)) === fmt(agora);
 }
+
+export type Trilha = 'dev' | 'devops';
+
+export interface Gap {
+  skill: string;
+  vagas: number;
+}
+
+export interface Dashboard {
+  segmento?: string | null;
+  vagasPorSegmento: { segmento: string; total: number }[];
+  match: { DIEGO: number; RAFAEL: number; AMBOS: number; NENHUM: number };
+  topGaps: Record<Pessoa, Gap[]>;
+  /** Top gaps de cada pessoa em cada segmento (não depende do recorte). */
+  gapsPorSegmento?: Record<string, Partial<Record<Pessoa, Gap[]>>>;
+  candidaturas: Record<Pessoa, { iniciadas: number; concluidas: number }>;
+  novasPorDia: { dia: string; total: number }[];
+}
+
+export interface Tendencia {
+  disponivel: boolean;
+  meses: string[];
+  vagasPorMes: number[];
+  skills: { skill: string; vagas: number; obrigatoria: number; porMes: number[] }[];
+}
+
+export interface Relatorio {
+  semana: string;
+  totalVagas: number;
+  porFaixa: Partial<Record<'COMBINA' | 'PARCIAL' | 'FORA', number>>;
+  topFaltando: ContagemTech[];
+  ranking: ContagemTech[];
+  sugestoesProjeto: Record<string, string>;
+  evolucao: { semana: string; total: number; combina: number; parcial: number; fora: number }[];
+}
+
+export interface ContagemTech {
+  tecnologia: string;
+  vagas: number;
+  liberaria: number;
+  nivel: 'usa' | 'basico' | 'estudo' | null;
+}

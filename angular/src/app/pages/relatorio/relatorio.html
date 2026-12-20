@@ -1,0 +1,88 @@
+<div class="relatorio">
+  <label class="dash-seg">
+    <span>Segmento</span>
+    <select #sel [value]="segmento()" (change)="segmento.set($any(sel.value))">
+      <option value="">Da trilha</option>
+      @for (x of segmentos; track x.valor) {
+        <option [value]="x.valor">{{ x.rotulo }}</option>
+      }
+    </select>
+  </label>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  } @else if (r(); as rel) {
+    <h1>Semana de {{ data(rel.semana, { day: 'numeric', month: 'long' }) }}</h1>
+    <p class="relatorio-sub">
+      @if (rel.totalVagas === 0) {
+        Ainda não há vagas coletadas nesta semana.
+      } @else {
+        {{ rel.totalVagas }} vagas júnior coletadas: {{ rel.porFaixa.COMBINA ?? 0 }} combinam,
+        {{ rel.porFaixa.PARCIAL ?? 0 }} quase lá, {{ rel.porFaixa.FORA ?? 0 }} fora do perfil.
+      }
+    </p>
+
+    @if (rel.topFaltando.length > 0) {
+      <section class="aprender">
+        <h2>O que aprender agora</h2>
+        <p class="nota">As tecnologias que mais apareceram e que você ainda não tem no perfil.</p>
+        <ol>
+          @for (c of rel.topFaltando; track c.tecnologia) {
+            <li>
+              <h3>{{ c.tecnologia }}</h3>
+              <p class="numeros">
+                Em {{ c.vagas }} {{ c.vagas === 1 ? 'vaga' : 'vagas' }} da semana{{
+                  c.liberaria > 0 ? '; aparece entre o que falta em ' + c.liberaria : ''
+                }}
+              </p>
+              <p>{{ rel.sugestoesProjeto[c.tecnologia] }}</p>
+            </li>
+          }
+        </ol>
+        <p class="nota">
+          Quando terminar o projeto, coloque a tecnologia no seu <code>perfil.yaml</code> (como <code>estudo</code> ou
+          <code>basico</code>) e as vagas são reclassificadas.
+        </p>
+      </section>
+    }
+
+    @if (ranking().length > 0) {
+      <section class="ranking">
+        <h2>O que as vagas pediram</h2>
+        <ul>
+          @for (c of ranking(); track c.tecnologia) {
+            <li [class.tem]="c.nivel" [class.falta]="!c.nivel">
+              <span class="r-nome">{{ c.tecnologia }}</span>
+              <span class="r-barra" aria-hidden="true"><span [style.width.%]="(c.vagas / max()) * 100"></span></span>
+              <span class="r-num">{{ c.vagas }}</span>
+              <span class="r-nivel">{{ c.nivel ? rotuloNivel[c.nivel] : 'não está no perfil' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="evolucao">
+      <h2>Últimas 8 semanas</h2>
+      <div class="colunas" role="img" aria-label="Vagas por semana, divididas por faixa">
+        @for (s of rel.evolucao; track s.semana) {
+          <div class="semana">
+            <div class="pilha" [style.height.%]="(s.total / maxSemana()) * 100" [title]="s.total + ' vagas'">
+              @if (s.total > 0) {
+                <span class="p-fora" [style.flex-grow]="s.fora"></span>
+                <span class="p-parcial" [style.flex-grow]="s.parcial"></span>
+                <span class="p-combina" [style.flex-grow]="s.combina"></span>
+              }
+            </div>
+            <span class="semana-rotulo">{{ data(s.semana, { day: '2-digit', month: '2-digit' }) }}</span>
+          </div>
+        }
+      </div>
+      <p class="legenda">
+        <span class="l-combina">Combinam</span> <span class="l-parcial">Quase lá</span> <span class="l-fora">Fora</span>
+      </p>
+    </section>
+  } @else {
+    <p class="nota">Carregando…</p>
+  }
+</div>
