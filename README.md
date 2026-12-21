@@ -6,7 +6,7 @@ Eu uso o GapRadar para achar vagas de tecnologia e ver, em cada uma, o que me fa
 ## Stack
 Angular 22 (componentes standalone, signals, sem zone.js), TypeScript e PWA com o service worker do Angular. O cliente da API é gerado do OpenAPI. Tema escuro com ciano, sem dependência de biblioteca de gráficos. O app fica em `angular/` (detalhes em `angular/README.md`).
 
-A versão antiga em React (pasta `src/` na raiz) não vai mais para a imagem e sai num PR próprio.
+A versão antiga em React saiu do repositório; ela fica no histórico do git.
 
 ## Rodar
 Precisa do Node 22.22 ou mais novo.
